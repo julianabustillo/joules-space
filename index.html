@@ -1,0 +1,806 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>joules' space</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* ============ THEME VARIABLES: dark = starry night, light = cloudy day ============ */
+  :root{ --accent:#f2a74b; --accent-soft:#ffe6b8; --radius:24px; }
+  [data-theme="light"]{
+    --bg1:#bcd9f5; --bg2:#e6f2fd; --bg3:#fdf6e3;
+    --ink:#3a4a6b; --ink-soft:#6b7a99;
+    --paper:#fffdf8; --line:#d8e5f2;
+    --tabbar:#4a6491; --tabtext:#d7e3f5;
+    --tile:#ffffff; --shadow:0 18px 40px rgba(74,100,145,.18);
+  }
+  [data-theme="dark"]{
+    --bg1:#171a36; --bg2:#2b2f5e; --bg3:#4a3f78;
+    --ink:#efeafd; --ink-soft:#b9b4dd;
+    --paper:#2f2c52; --line:#4c4878;
+    --tabbar:#221f3f; --tabtext:#b9b4dd;
+    --tile:#3a3666; --shadow:0 18px 40px rgba(10,10,30,.45);
+  }
+
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; padding:0; }
+  body{
+    min-height:100vh;
+    font-family:'Quicksand','Comic Sans MS',system-ui,sans-serif;
+    color:var(--ink);
+    background:linear-gradient(180deg,var(--bg1) 0%,var(--bg2) 48%,var(--bg3) 100%);
+    overflow-x:hidden;
+    transition:background .4s ease,color .4s ease;
+  }
+  h1,h2,h3{ font-family:'Fredoka','Quicksand',sans-serif; }
+
+  /* ============ SKY DECORATIONS ============ */
+  .star{ position:fixed; border-radius:50%; background:#fff; z-index:0; pointer-events:none; animation:twinkle 3s ease-in-out infinite; }
+  .star.gold{ background:var(--accent); }
+  [data-theme="light"] .star{ display:none; }
+  [data-theme="light"] .spark{ display:none; }
+  .spark{ position:fixed; z-index:0; pointer-events:none; color:#ffd97a; animation:twinkle 3.5s ease-in-out infinite; }
+  @keyframes twinkle{ 0%,100%{opacity:.25;transform:scale(.8);} 50%{opacity:1;transform:scale(1.15);} }
+
+  .cloud{ position:fixed; z-index:0; background:#fff; border-radius:999px; opacity:.9; pointer-events:none; }
+  .cloud::before,.cloud::after{ content:""; position:absolute; background:#fff; border-radius:50%; }
+  .cloud.c1{ width:170px; height:52px; top:12%; left:6%; }
+  .cloud.c1::before{ width:70px; height:70px; top:-32px; left:26px; }
+  .cloud.c1::after{ width:50px; height:50px; top:-20px; left:90px; }
+  .cloud.c2{ width:220px; height:60px; top:26%; right:4%; }
+  .cloud.c2::before{ width:84px; height:84px; top:-38px; left:40px; }
+  .cloud.c2::after{ width:58px; height:58px; top:-24px; left:130px; }
+  .cloud.c3{ width:150px; height:46px; bottom:16%; left:12%; }
+  .cloud.c3::before{ width:60px; height:60px; top:-26px; left:24px; }
+  [data-theme="dark"] .cloud{ display:none; }
+
+  .toggle{
+    position:fixed; top:16px; right:16px; z-index:5;
+    width:46px; height:46px; border-radius:50%;
+    border:2px solid var(--line); background:var(--paper); color:var(--ink);
+    cursor:pointer; display:flex; align-items:center; justify-content:center;
+    box-shadow:var(--shadow); transition:transform .15s ease;
+  }
+  .toggle:hover{ transform:rotate(-12deg) scale(1.06); }
+  .toggle svg{ width:24px; height:24px; }
+  [data-theme="dark"] .icon-sun{ display:none; }
+  [data-theme="light"] .icon-moon{ display:none; }
+
+  .moon{ position:fixed; top:8%; left:6%; width:84px; z-index:0; pointer-events:none; animation:bob 5s ease-in-out infinite; }
+  [data-theme="light"] .moon{ display:none; }
+  .sun{ position:fixed; top:7%; left:6%; width:78px; z-index:0; pointer-events:none; animation:bob 6s ease-in-out infinite; }
+  [data-theme="dark"] .sun{ display:none; }
+  @keyframes bob{ 0%,100%{transform:translateY(0);} 50%{transform:translateY(-8px);} }
+  .scope{ position:fixed; bottom:4%; left:4%; width:140px; z-index:0; pointer-events:none; transform:rotate(-4deg); }
+
+  /* ============ CARD ============ */
+  .wrap{ position:relative; z-index:1; max-width:740px; margin:7vh auto 3vh; padding:0 16px; }
+  .card{
+    background:var(--paper); border:2px solid var(--line);
+    border-radius:var(--radius); box-shadow:var(--shadow); overflow:hidden;
+    transition:background .4s ease;
+  }
+  .tabbar{ display:flex; flex-wrap:wrap; gap:4px; background:var(--tabbar); padding:12px 18px; }
+  .tabbar a{ color:var(--tabtext); text-decoration:none; font-family:'Fredoka',sans-serif; font-weight:500; font-size:1rem; padding:4px 14px; border-radius:12px; }
+  .tabbar a:hover{ background:rgba(255,255,255,.08); color:#fff; }
+  .tabbar a.active{ color:#fff; }
+  .tabbar a.active::after{ content:" ★"; font-size:.7rem; color:var(--accent); }
+
+  .view{ display:none; padding:34px 32px 26px; animation:fade .35s ease; }
+  .view.show{ display:block; }
+  @keyframes fade{ from{opacity:0;transform:translateY(6px);} to{opacity:1;transform:none;} }
+
+  /* ============ HOME ============ */
+  .hero{ text-align:center; }
+  .hero-star{ width:62px; margin:0 auto 4px; animation:bob 4s ease-in-out infinite; }
+  .greet{ font-size:2.4rem; font-weight:600; margin:6px 0 4px; line-height:1.15; }
+  .greet .name{ color:var(--accent); }
+  .sub{ font-size:1.02rem; color:var(--ink-soft); font-weight:500; margin:0; }
+
+  .widgets{ display:flex; flex-wrap:wrap; gap:16px; justify-content:center; margin-top:26px; }
+  .widget{ flex:1 1 260px; max-width:320px; border:2px dashed var(--line); border-radius:18px; padding:14px 16px; background:var(--tile); text-align:left; }
+  .widget .tag{ display:flex; align-items:center; gap:6px; font-size:.74rem; letter-spacing:.12em; font-weight:700; color:var(--ink-soft); text-transform:uppercase; margin:0 0 10px; }
+  .wrow{ display:flex; align-items:center; gap:12px; }
+  .eq{ display:flex; align-items:flex-end; gap:3px; height:26px; }
+  .eq span{ width:4px; background:var(--accent); border-radius:2px; animation:eq 1.1s ease-in-out infinite; }
+  .eq span:nth-child(2){ animation-delay:.2s; }
+  .eq span:nth-child(3){ animation-delay:.4s; }
+  @keyframes eq{ 0%,100%{height:7px;} 50%{height:24px;} }
+  .play{ width:40px; height:40px; min-width:40px; border-radius:50%; border:none; background:var(--accent-soft); display:flex; align-items:center; justify-content:center; cursor:pointer; margin-left:auto; }
+  .play svg{ width:16px; height:16px; fill:#8a5f14; }
+  .thumb{ width:44px; height:44px; min-width:44px; border-radius:12px; background:var(--accent-soft); display:flex; align-items:center; justify-content:center; font-size:1.4rem; }
+  .widget .big{ font-family:'Fredoka',sans-serif; font-size:1.02rem; margin:0; color:var(--ink); }
+  .widget .small{ font-size:.83rem; color:var(--ink-soft); margin:3px 0 0; }
+
+  .foot{ display:flex; align-items:center; justify-content:center; gap:12px; margin-top:40px; padding:16px 18px 6px; border-top:2px dashed var(--line); color:var(--ink-soft); font-family:'Fredoka',sans-serif; font-size:.92rem; }
+  .foot a{ width:36px; height:36px; border-radius:50%; background:var(--tabbar); display:flex; align-items:center; justify-content:center; transition:transform .15s ease; }
+  .foot a:hover{ transform:translateY(-3px); background:var(--accent); }
+  .foot svg{ width:18px; height:18px; stroke:#fff; fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+
+  /* ============ ABOUT ============ */
+  .about-head{ display:flex; align-items:center; gap:20px; flex-wrap:wrap; justify-content:center; text-align:left; }
+  /* ✏️ Replace this .avatar circle with: <img class="avatar" src="images/avatar.jpg" alt="joules"> */
+  .avatar{ width:92px; height:92px; border-radius:50%; border:3px dashed var(--accent); background:var(--tile); display:flex; align-items:center; justify-content:center; font-size:2.4rem; }
+  .about-head .who{ text-align:left; }
+  .about-head .who h2{ margin:0 0 4px; font-size:1.8rem; }
+  .about-head .who p{ margin:0; color:var(--ink-soft); font-size:.95rem; }
+  .bio{ max-width:540px; margin:20px auto 0; }
+  .bio p{ line-height:1.65; margin:0 0 12px; }
+
+  .section{ max-width:540px; margin:22px auto 0; }
+  .section h3{ font-size:1.15rem; margin:0 0 12px; color:var(--accent); }
+
+  /* education timeline */
+  .edu{ position:relative; padding-left:24px; margin-bottom:16px; }
+  .edu::before{ content:""; position:absolute; left:7px; top:8px; bottom:0; width:2px; background:var(--line); }
+  .edu::after{ content:""; position:absolute; left:3px; top:8px; width:10px; height:10px; border-radius:50%; background:var(--accent); }
+  .edu-main{ margin:0; font-family:'Fredoka',sans-serif; font-size:1.02rem; color:var(--ink); }
+  .edu-sub{ margin:4px 0 0; font-size:.82rem; color:var(--ink-soft); }
+
+  /* interests list */
+  .section ul{ list-style:none; padding:0; margin:0; }
+  .section li{ position:relative; padding-left:26px; margin:9px 0; color:var(--ink); }
+  .section li::before{ content:"•"; position:absolute; left:8px; color:var(--ink-soft); }
+
+  /* ============ WORK ============ */
+  .work{ text-align:center; }
+  .work .intro{ color:var(--ink-soft); margin:0 0 18px; }
+  .work h2{ font-size:1.8rem; margin:0 0 14px; }
+  .work h3{ font-size:1.2rem; margin:26px 0 4px; text-align:left; color:var(--accent); }
+  .work .hint{ font-size:.85rem; color:var(--ink-soft); text-align:left; margin:0 0 12px; }
+  .moongrid{ display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+  .moongrid a{ display:block; }
+.moongrid img.moontile{
+  width:100%; aspect-ratio:1/1; object-fit:cover;
+  border:2px solid var(--line); border-radius:14px;
+  transition:transform .15s ease;
+}
+.moongrid a:hover img{ transform:scale(1.04); }
+  .moontile{ aspect-ratio:1/1; border:2px solid var(--line); border-radius:14px; background:var(--tile); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; }
+  .moontile .m{ font-size:1.6rem; }
+  .moontile .cap{ font-size:.68rem; color:var(--ink-soft); font-family:'Fredoka',sans-serif; }
+  /* ✏️ To add real photos: replace a .moontile div with
+     <img class="moontile" src="images/moon01.jpg" alt="moon photo" style="object-fit:cover"> */
+  .cadgrid{ display:grid; grid-template-columns:repeat(2,1fr); gap:14px; }
+  .cad{ aspect-ratio:4/3; border:2px solid var(--line); border-radius:14px; background:var(--tile); padding:8px; }
+  .cad svg{ width:100%; height:100%; }
+  .drawing-row{ display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-top:14px; }
+  .draw{ aspect-ratio:1/1; border:2px dashed var(--line); border-radius:14px; background:var(--tile); display:flex; align-items:center; justify-content:center; font-size:1.8rem; }
+  .note{ font-size:.83rem; color:var(--ink-soft); text-align:left; margin:14px 0 0; }
+.updated{
+  font-size:.78rem; color:var(--ink-soft);
+  text-align:left; margin:14px 0 0; opacity:.85;
+}
+
+  /* ============ CONTACT ============ */
+  .contact{ text-align:center; max-width:440px; margin:0 auto; }
+  .contact h2{ font-size:1.8rem; margin:0 0 14px; }
+  .contact p{ line-height:1.65; color:var(--ink-soft); }
+  .btn{ display:inline-flex; align-items:center; gap:8px; text-decoration:none; background:var(--accent); color:#5a3d08; font-family:'Fredoka',sans-serif; font-weight:600; padding:13px 28px; border-radius:999px; font-size:1.05rem; margin-top:10px; transition:transform .15s ease; }
+  .btn:hover{ transform:translateY(-3px); }
+
+  /* ============ NOTES ============ */
+#view-notes{ text-align:center; }
+#view-notes h2{ font-size:1.8rem; margin:0 0 14px; }
+.notes-intro{ color:var(--ink-soft); line-height:1.6; margin:0 0 20px; }
+.gdrive-card{
+  display:flex; align-items:center; gap:14px; max-width:440px; margin:0 auto;
+  background:var(--tile); border:2px dashed var(--accent); border-radius:18px;
+  padding:16px 18px; text-decoration:none; color:var(--ink);
+  transition:transform .15s ease, box-shadow .15s ease;
+}
+.gdrive-card:hover{ transform:translateY(-3px); box-shadow:var(--shadow); }
+.gdrive-icon{ font-size:1.9rem; }
+.gdrive-text{ flex:1; text-align:left; display:flex; flex-direction:column; gap:2px; }
+.gdrive-text strong{ font-family:'Fredoka',sans-serif; font-size:1.02rem; }
+.gdrive-text small{ color:var(--ink-soft); font-size:.82rem; }
+.gdrive-arrow{ color:var(--accent); font-size:1.2rem; }
+#view-notes .note{ text-align:center; }
+
+  @media (max-width:560px){
+    .greet{ font-size:1.9rem; }
+    .view{ padding:26px 18px; }
+    .moongrid{ grid-template-columns:repeat(3,1fr); }
+    .scope{ width:96px; }
+  }
+  /* photo lightbox */
+#lightbox{
+  position:fixed; inset:0;
+  background:rgba(10,10,30,.85);
+  display:none; align-items:center; justify-content:center;
+  z-index:20; padding:24px;
+}
+#lightbox.open{ display:flex; }
+#lightbox img{
+  max-width:92vw; max-height:88vh;
+  border-radius:14px;
+  box-shadow:0 20px 60px rgba(0,0,0,.5);
+}
+#lightbox-close{
+  position:absolute; top:16px; right:22px;
+  font-size:2rem; background:none; color:#fff;
+  border:none; cursor:pointer;
+}
+/* block text highlight / copy-paste */
+body{
+  -webkit-user-select:none;
+  -moz-user-select:none;
+  user-select:none;
+}
+/* cosmic fact card (same size as the other widgets → 2x2 wrap) */
+.factbox{ flex:1 1 260px; max-width:320px; border:2px dashed var(--line); border-radius:18px; padding:14px 16px; background:var(--tile); text-align:left; }
+.factbox .tag{ display:flex; align-items:center; gap:6px; font-size:.74rem; letter-spacing:.12em; font-weight:700; color:var(--ink-soft); text-transform:uppercase; margin:0 0 10px; }
+.fact-text{ margin:0 0 10px; line-height:1.5; color:var(--ink); font-size:.83rem; }
+.fact-btn{ border:none; cursor:pointer; font-family:'Fredoka',sans-serif; font-weight:600; font-size:.78rem; color:#5a3d08; background:var(--accent-soft); padding:5px 12px; border-radius:999px; transition:transform .15s ease; }
+.fact-btn:hover{ transform:translateY(-2px); }
+
+/* gentle cloud sway (day mode) */
+@keyframes drift{
+  0%{ transform:translateX(0); }
+  50%{ transform:translateX(28px); }
+  100%{ transform:translateX(0); }
+}
+.cloud.c1{ animation:drift 11s ease-in-out infinite; }
+.cloud.c2{ animation:drift 14s ease-in-out infinite reverse; }
+.cloud.c3{ animation:drift 9s ease-in-out infinite; }
+
+/* secret nebula palette */
+[data-secret="on"][data-theme="dark"]{
+  --bg1:#2a1440; --bg2:#4a1f63; --bg3:#7a3578;
+  --paper:#3a2356; --tile:#462a68; --line:#6b3f86;
+  --tabbar:#241138;
+}
+.toast{ position:fixed; left:50%; bottom:26px; transform:translateX(-50%) translateY(20px);
+  background:var(--paper); color:var(--ink); border:2px solid var(--accent);
+  padding:10px 18px; border-radius:999px; font-family:'Fredoka',sans-serif; font-size:.9rem;
+  opacity:0; pointer-events:none; transition:all .3s ease; z-index:8; }
+.toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+
+/* one diagonal shooting star per click */
+.hero-star{ cursor:pointer; }
+.shooting-star{
+  position:fixed; z-index:2; pointer-events:none;
+  width:150px; height:2px; border-radius:999px;
+  background:linear-gradient(270deg, var(--accent), transparent);
+  opacity:0;
+  animation:shootDiag 1.1s ease-out forwards;
+}
+.shooting-star::after{
+  content:""; position:absolute; right:-2px; top:-3px;
+  width:8px; height:8px; border-radius:50%;
+  background:var(--accent);
+  box-shadow:0 0 12px 3px var(--accent-soft);
+}
+@keyframes shootDiag{
+  0%{ opacity:0; transform:translate(0,0) rotate(-35deg); }
+  12%{ opacity:1; }
+  80%{ opacity:1; }
+  100%{ opacity:0; transform:translate(var(--dx,-180px), var(--dy,220px)) rotate(-35deg); }
+}
+
+/* link row above the widgets */
+.linkrow{ display:flex; flex-wrap:wrap; gap:18px; justify-content:center; margin:20px 0 6px; }
+.linkchip{ display:flex; flex-direction:column; align-items:center; gap:6px; width:96px; text-decoration:none; color:var(--ink); }
+.linkchip .iconbox{ width:58px; height:58px; border:2px solid var(--line); border-radius:18px; background:var(--tile); display:flex; align-items:center; justify-content:center; font-size:1.5rem; transition:transform .15s ease, border-color .15s ease; }
+.linkchip:hover .iconbox{ transform:translateY(-3px); border-color:var(--accent); }
+.linkchip .lbl{ font-family:'Fredoka',sans-serif; font-size:.76rem; color:var(--ink-soft); text-align:center; }
+.linkchip:hover .lbl{ color:var(--accent); }
+
+</style>
+</head>
+<body>
+
+<!-- theme toggle: moon (dark) <-> sun (light) -->
+<button class="toggle" id="toggle" aria-label="toggle day/night theme">
+  <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/>
+  </svg>
+  <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="12" r="4"/>
+    <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>
+  </svg>
+</button>
+
+<!-- toast -->
+<div class="toast" id="toast" aria-live="polite"></div>
+
+<!-- dark-mode moon -->
+<svg class="moon" viewBox="0 0 100 100" aria-hidden="true">
+  <defs>
+    <mask id="crescent">
+      <rect width="100" height="100" fill="black"/>
+      <circle cx="44" cy="50" r="32" fill="white"/>
+      <circle cx="58" cy="40" r="28" fill="black"/>
+    </mask>
+  </defs>
+  <circle cx="44" cy="50" r="32" fill="#ffd97a" mask="url(#crescent)"/>
+  <g fill="#b98a2f"><circle cx="32" cy="54" r="1.8"/><circle cx="40" cy="62" r="1.4"/></g>
+  <g stroke="#b98a2f" stroke-width="2" stroke-linecap="round" fill="none">
+    <path d="M28 50 q3 3 6 0"/><path d="M38 58 q4 4 8 0"/>
+  </g>
+</svg>
+
+<!-- light-mode sun -->
+<svg class="sun" viewBox="0 0 100 100" aria-hidden="true">
+  <circle cx="50" cy="50" r="22" fill="#ffd97a" stroke="#e0a93e" stroke-width="2.5"/>
+  <g stroke="#e0a93e" stroke-width="3" stroke-linecap="round">
+    <line x1="50" y1="8" x2="50" y2="18"/><line x1="50" y1="82" x2="50" y2="92"/>
+    <line x1="8" y1="50" x2="18" y2="50"/><line x1="82" y1="50" x2="92" y2="50"/>
+    <line x1="20" y1="20" x2="27" y2="27"/><line x1="73" y1="73" x2="80" y2="80"/>
+    <line x1="20" y1="80" x2="27" y2="73"/><line x1="73" y1="27" x2="80" y2="20"/>
+  </g>
+  <circle cx="43" cy="47" r="2" fill="#8a5f14"/><circle cx="57" cy="47" r="2" fill="#8a5f14"/>
+  <path d="M43 55 q7 5 14 0" stroke="#8a5f14" stroke-width="2" fill="none" stroke-linecap="round"/>
+</svg>
+
+<!-- light-mode clouds -->
+<div class="cloud c1"></div><div class="cloud c2"></div><div class="cloud c3"></div>
+
+<!-- telescope doodle -->
+<svg class="scope" viewBox="0 0 150 110" aria-hidden="true">
+  <g fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" style="color:var(--ink-soft)">
+    <line x1="72" y1="66" x2="42" y2="102"/>
+    <line x1="72" y1="66" x2="106" y2="102"/>
+    <line x1="72" y1="66" x2="72" y2="102"/>
+    <g transform="rotate(-22 72 52)">
+      <rect x="30" y="42" width="74" height="22" rx="10" fill="var(--tile)"/>
+      <circle cx="110" cy="53" r="9" fill="var(--accent-soft)"/>
+      <line x1="38" y1="42" x2="38" y2="64"/>
+    </g>
+  </g>
+</svg>
+
+<div class="wrap">
+  <main class="card">
+    <!-- ============ TAB BAR ============ -->
+    <nav class="tabbar" id="tabbar">
+      <a href="#home" data-view="home" class="active">home</a>
+      <a href="#about" data-view="about">about</a>
+      <a href="#work" data-view="work">gallery</a>
+      <a href="#notes" data-view="notes">notes</a>
+      <a href="#contact" data-view="contact">contact</a>
+    </nav>
+
+    <!-- ============ VIEW: HOME ============ -->
+    <section class="view show" id="view-home">
+      <div class="hero">
+        <svg class="hero-star" id="heroStar" viewBox="0 0 64 64" aria-hidden="true">
+          <path d="M32 6 L38 24 L58 26 L42 38 L47 58 L32 46 L17 58 L22 38 L6 26 L26 24 Z"
+                fill="#ffd97a" stroke="#e0a93e" stroke-width="2.5" stroke-linejoin="round"/>
+          <circle cx="27" cy="33" r="1.8" fill="#8a5f14"/>
+          <circle cx="37" cy="33" r="1.8" fill="#8a5f14"/>
+          <path d="M28 39 q4 4 8 0" stroke="#8a5f14" stroke-width="2" fill="none" stroke-linecap="round"/>
+        </svg>
+       <h1 class="greet"><span id="greetTime">hi!</span> i'm <span class="name">joules</span></h1>
+        <p class="sub">astrophile · engineering student</p>
+      </div>
+     
+      <div class="linkrow">
+        <a class="linkchip" href="https://www.nasa.gov/" target="_blank" rel="noopener">
+          <span class="iconbox">🛰️</span>
+          <span class="lbl">NASA</span>
+        </a>
+        <a class="linkchip" href="https://stellarium.com/sky/" target="_blank" rel="noopener">
+          <span class="iconbox">🔭</span>
+          <span class="lbl">Stellarium</span>
+        </a>
+        <a class="linkchip" href="https://americanliterature.com/books/#letter-A" target="_blank" rel="noopener">
+          <span class="iconbox">📚</span>
+          <span class="lbl">American Lit</span>
+        </a>
+      </div>
+
+      <div class="widgets">
+        <!-- ON REPEAT -->
+        <div class="widget">
+          <p class="tag">🎵 on repeat</p>
+          <div class="wrow">
+            <div class="eq"><span></span><span></span><span></span></div>
+            <div>
+              <p class="big">honeybee</p>
+              <p class="small">olivia rodrigo</p>
+            </div>
+            <button class="play" aria-label="play">
+              <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+            </button>
+          </div>
+        </div>
+
+                <!-- CURRENT ACTIVITY -->
+        <div class="widget">
+          <p class="tag">🌙 current activity</p>
+          <div class="wrow">
+            <div class="thumb">💤</div>
+            <div>
+              <p class="big">recharging for second sem</p>
+              <p class="small">learning &amp; playing</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- MOON PHASE (computed live from today's date) -->
+        <div class="widget">
+          <p class="tag">🌙 moon phase</p>
+          <div class="wrow">
+            <div class="thumb" id="moonPhaseIcon">🌓</div>
+            <div>
+              <p class="big" id="moonPhaseName">—</p>
+              <p class="small" id="moonPhaseNext">—</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- COSMIC FACTS -->
+        <div class="factbox">
+          <p class="tag">✨ cosmic fact</p>
+          <p class="fact-text" id="factText"></p>
+          <button class="fact-btn" id="factBtn">↻ another fact</button>
+        </div>
+      </div>
+
+      <div class="foot">
+        <span>newton-meter ⚡︎</span>
+        <!-- ✏️ Replace # with your GitHub URL -->
+        <a href="https://github.com/julianabustillo" target="_blank" rel="noopener" aria-label="GitHub">
+          <svg viewBox="0 0 24 24">
+            <path d="M9 19c-4 1.5-4-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/>
+          </svg>
+        </a>
+      </div>
+    </section>
+
+    <!-- ============ VIEW: ABOUT ============ -->
+    <section class="view" id="view-about">
+      <div class="about-head">
+      <img src="images/icon.jpg" alt="Joules" class="avatar">
+        <div class="who">
+          <h2>Jules</h2>
+          <p>first year engineering student</p>
+        </div>
+      </div>
+
+      <div class="bio">
+        <p>Hi! I'm Jules, an Engineering student.</p>
+        <p>I use Joules as my username because it sounds cool, lol. I got it from physics class during 12th grade, and been using it alongside newton-meter. Unit of energy :P</p>
+        <p>I draw sometimes, did commissions for EDP plates, take moon photos, and play a little bit of roblox.</p>
+        <p>Was supposed to take Aerospace Engineering, but decided to do a practical path and chose Electrical Engineering instead.</p>
+        <p>I'm still trying to find my spark and way back to my nerd interests, hopefully I find it soon. Others would say that I'm an organized person, but honestly I'm a mess and a procrastinator.</p>
+        <p>Always a work in progress.</p>
+      </div>
+
+      <div class="section">
+        <h3>EDUCATION</h3>
+        <div class="edu">
+          <p class="edu-main">STEM – Engineering</p>
+          <p class="edu-sub">Graduated with Honors</p>
+        </div>
+        <div class="edu">
+          <p class="edu-main">Bachelor of Science in Electrical Engineering</p>
+          <p class="edu-sub">First Year</p>
+        </div>
+      </div>
+
+      <div class="section">
+        <h3>INTERESTS</h3>
+        <ul>
+          <li>🔭 astronomy</li>
+          <li>🌙 moon photos</li>
+          <li>✏️ sketching and drawing</li>
+          <li>📚 english literature</li>
+          <li>🎧 pop & indie music</li>
+          <li>📱 reading fan fics</li>
+          <li>🗺️ history</li>
+          <li>📐 learning engineering</li>
+          <li>🐍 learning python</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ============ VIEW: WORK ============ -->
+    <section class="view work" id="view-work">
+      <h2>A little something</h2>
+      <p class="intro">This page updates as I finish plates, do drawings, and make projects</p>
+
+      <h3>🌕 Moon Photos</h3>
+      <p class="hint">I take photos of the moon sometimes :P</p>
+     <div class="moongrid" id="moongrid">
+  <a href="images/moon01.jpg"><img class="moontile" src="images/moon01.jpg" alt="moon photo 01"></a>
+  <a href="images/moon02.jpg"><img class="moontile" src="images/moon02.jpg" alt="moon photo 02"></a>
+  <a href="images/moon03.jpg"><img class="moontile" src="images/moon03.jpg" alt="moon photo 03"></a>
+  <a href="images/moon04.jpg"><img class="moontile" src="images/moon04.jpg" alt="moon photo 04"></a>
+  <a href="images/moon05.jpg"><img class="moontile" src="images/moon05.jpg" alt="moon photo 05"></a>
+  <a href="images/moon06.jpg"><img class="moontile" src="images/moon06.jpg" alt="moon photo 06"></a>
+  <a href="images/moon07.jpg"><img class="moontile" src="images/moon07.jpg" alt="moon photo 07"></a>
+  <a href="images/moon08.jpg"><img class="moontile" src="images/moon08.jpg" alt="moon photo 08"></a>
+  <a href="images/moon09.jpg"><img class="moontile" src="images/moon09.jpg" alt="moon photo 09"></a>
+</div>
+
+      <h3>📐 CAD Plates</h3>
+      <p class="hint">First-year engineering CAD plates</p>
+      <div class="cadgrid">
+        <div class="cad">
+          <svg viewBox="0 0 120 90" fill="none" stroke="currentColor" stroke-width="1.4" style="color:var(--ink-soft)">
+            <rect x="8" y="8" width="104" height="74" rx="3"/>
+            <line x1="8" y1="40" x2="112" y2="40"/><line x1="52" y1="8" x2="52" y2="82"/>
+            <circle cx="32" cy="24" r="9"/><path d="M66 58 l14-14 14 14-14 14z"/>
+          </svg>
+        </div>
+        <div class="cad">
+          <svg viewBox="0 0 120 90" fill="none" stroke="currentColor" stroke-width="1.4" style="color:var(--ink-soft)">
+            <rect x="8" y="8" width="104" height="74" rx="3"/>
+            <line x1="8" y1="45" x2="112" y2="45"/>
+            <path d="M30 62 v-24 l18-14 18 14 v24"/><circle cx="78" cy="26" r="8"/>
+          </svg>
+        </div>
+        <div class="cad">
+          <svg viewBox="0 0 120 90" fill="none" stroke="currentColor" stroke-width="1.4" style="color:var(--ink-soft)">
+            <rect x="8" y="8" width="104" height="74" rx="3"/>
+            <line x1="60" y1="8" x2="60" y2="82"/><line x1="8" y1="8" x2="112" y2="82"/>
+            <rect x="24" y="22" width="26" height="18"/><circle cx="84" cy="60" r="12"/>
+          </svg>
+        </div>
+        <div class="cad">
+          <svg viewBox="0 0 120 90" fill="none" stroke="currentColor" stroke-width="1.4" style="color:var(--ink-soft)">
+            <rect x="8" y="8" width="104" height="74" rx="3"/>
+            <line x1="8" y1="30" x2="112" y2="30"/><line x1="8" y1="60" x2="112" y2="60"/>
+            <path d="M28 45 h18 v-12 h14 v24 h24"/><circle cx="92" cy="18" r="5"/>
+          </svg>
+        </div>
+      </div>
+
+      <h3>✏️ Drawings</h3>
+      <p class="hint">I also draw sometimes (Not very good, just for fun)</p>
+      <div class="drawing-row">
+        <div class="draw">⭐</div>
+        <div class="draw">🚀</div>
+        <div class="draw">🪐</div>
+      </div>
+
+      <p class="note">* will update with works as they pile up</p>
+      <p class="updated">Last updated: 29 December 2026</p>
+    </section>
+
+    <!-- ============ VIEW: NOTES ============ -->
+<section class="view" id="view-notes">
+  <h2>School Notes</h2>
+  <p class="notes-intro">lecture notes and reviewers</p>
+
+  <a class="gdrive-card" href="https://drive.google.com/drive/folders/1Jyfy2wPfl7v8Edv1bCmYGiUm_tbQt1lh?usp=sharing" target="_blank" rel="noopener">
+    <span class="gdrive-icon">📁</span>
+    <span class="gdrive-text">
+      <strong>mathplus & calc1</strong>
+      <small>notes · reviewers · plates</small>
+    </span>
+    <span class="gdrive-arrow">→</span>
+  </a>
+
+  <p class="note">* new files added as lessons go by</p>
+</section>
+
+    <!-- ============ VIEW: CONTACT ============ -->
+    <section class="view" id="view-contact">
+      <div class="contact">
+        <h2>Hi! 👋</h2>
+        <p>Want to share a moon photo, a sketch, or just say hello?</p>
+        <p>My inbox is always looking up. Send a message :P</p>
+        <a class="btn" href="mailto:bustillojuliananicole653@gmail.com">✉ send mail</a>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- photo lightbox overlay -->
+<div id="lightbox">
+  <button id="lightbox-close" aria-label="close">×</button>
+  <img id="lightbox-img" alt="full photo">
+</div>
+
+<script>
+/* ============ tab routing: home / about / work / contact ============ */
+const views = ['home','about','work','notes','contact'];
+function route(){
+  let name = (location.hash || '#home').replace('#','');
+  if(!views.includes(name)) name = 'home';
+  views.forEach(v => document.getElementById('view-'+v).classList.toggle('show', v === name));
+  document.querySelectorAll('#tabbar a').forEach(a => a.classList.toggle('active', a.dataset.view === name));
+}
+window.addEventListener('hashchange', route);
+route();
+
+/* ============ keyboard tab control: ← → and number keys ============ */
+document.addEventListener('keydown', (e) => {
+  if(e.target && e.target.matches('input,textarea')) return;
+  const current = (location.hash || '#home').replace('#','') || 'home';
+  let idx = views.indexOf(current);
+  if(idx < 0) idx = 0;
+  let next = null;
+  if(e.key === 'ArrowRight') next = (idx + 1) % views.length;
+  else if(e.key === 'ArrowLeft') next = (idx - 1 + views.length) % views.length;
+  else if(e.key >= '1' && e.key <= String(views.length)) next = parseInt(e.key, 10) - 1;
+  if(next !== null){
+    e.preventDefault();
+    location.hash = views[next];
+    route();
+  }
+});
+
+/* ============ day/night toggle (saved between visits) ============ */
+const root = document.documentElement;
+const toggle = document.getElementById('toggle');
+let dark = true;
+try{ dark = localStorage.getItem('theme') !== 'light'; }catch(e){}
+function applyTheme(){ root.dataset.theme = dark ? 'dark' : 'light'; }
+try{ localStorage.setItem('theme', dark ? 'dark' : 'light'); }catch(e){}
+applyTheme();
+toggle.addEventListener('click', () => {
+  dark = !dark;
+  try{ localStorage.setItem('theme', dark ? 'dark' : 'light'); }catch(e){}
+  applyTheme();
+});
+
+/* ============ dense twinkling starfield (night mode) ============ */
+for(let i = 0; i < 95; i++){
+  const s = document.createElement('span');
+  s.className = 'star' + (Math.random() < 0.22 ? ' gold' : '');
+  const size = 2 + Math.random() * 4;
+  s.style.width = size + 'px';
+  s.style.height = size + 'px';
+  s.style.left = Math.random() * 100 + 'vw';
+  s.style.top = Math.random() * 100 + 'vh';
+  s.style.animationDelay = (Math.random() * 4) + 's';
+  s.style.animationDuration = (2.4 + Math.random() * 4) + 's';
+  document.body.appendChild(s);
+}
+
+/* little four-point sparkle ✦ ✧ scattered among the dots */
+const sparkChars = ['✦','✧'];
+for(let i = 0; i < 12; i++){
+  const s = document.createElement('span');
+  s.className = 'spark';
+  s.textContent = sparkChars[i % 2];
+  s.style.left = (4 + Math.random() * 92) + 'vw';
+  s.style.top = (6 + Math.random() * 86) + 'vh';
+  s.style.fontSize = (8 + Math.random() * 9) + 'px';
+  s.style.animationDelay = (Math.random() * 4) + 's';
+  document.body.appendChild(s);
+}
+/* moon photo lightbox */
+const lb = document.getElementById('lightbox');
+const lbImg = document.getElementById('lightbox-img');
+
+document.querySelectorAll('.moongrid a').forEach(a => {
+  a.addEventListener('click', e => {
+    e.preventDefault();              // stay on this page; no new tab
+    lbImg.src = a.href;              // load the full-size photo
+    lbImg.alt = a.querySelector('img').alt;
+    lb.classList.add('open');       // show the overlay
+  });
+});
+
+document.getElementById('lightbox-close').addEventListener('click', () => lb.classList.remove('open'));
+lb.addEventListener('click', e => { if (e.target === lb) lb.classList.remove('open'); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') lb.classList.remove('open'); });
+/* ============ moon phase widget ============ */
+const SYNODIC = 29.53058867;
+const NEW_MOON_REF = Date.UTC(2000,0,6,18,14);
+const daysSinceRef = (Date.now() - NEW_MOON_REF) / 86400000;
+let phase = (daysSinceRef % SYNODIC) / SYNODIC;
+if(phase < 0) phase += 1;
+const phaseRows = [
+  [0.00,0.035,'🌑','new moon'],
+  [0.035,0.215,'🌒','waxing crescent'],
+  [0.215,0.285,'🌓','first quarter'],
+  [0.285,0.465,'🌔','waxing gibbous'],
+  [0.465,0.535,'🌕','full moon'],
+  [0.535,0.705,'🌖','waning gibbous'],
+  [0.705,0.785,'🌗','last quarter'],
+  [0.785,0.965,'🌘','waning crescent']
+];
+const phaseRow = phaseRows.find(r => phase >= r[0] && phase < r[1]) || phaseRows[0];
+const moonIcon = document.getElementById('moonPhaseIcon');
+if(moonIcon){
+  moonIcon.textContent = phaseRow[2];
+  document.getElementById('moonPhaseName').textContent = phaseRow[3];
+  const cycles = Math.floor(daysSinceRef / SYNODIC);
+  let nextFull = (cycles + 0.5) * SYNODIC;
+  if(nextFull < daysSinceRef) nextFull += SYNODIC;
+  const left = Math.round(nextFull - daysSinceRef);
+  document.getElementById('moonPhaseNext').textContent =
+    left <= 0 ? 'full moon tonight ✦' : 'next full moon in ' + left + ' day' + (left === 1 ? '' : 's');
+}
+
+/* ============ cosmic facts ============ */
+const facts = [
+  'The Moon drifts about 3.8 cm farther from Earth every year.',
+  'A full moon near the horizon looks huge — that’s the Moon illusion.',
+  'The Sun makes up 99.86% of the Solar System’s mass.',
+  'One day on Venus is longer than its whole year.',
+  'Sunsets on Mars actually look blue.',
+  'A light-year measures distance, not time.',
+  'There are more stars in the universe than grains of sand on all Earth’s beaches.',
+  'Polaris won’t be the North Star forever — Earth’s wobble shifts it.',
+  'Jupiter’s moon Europa may hide a salty ocean under its ice.',
+  'The Big Dipper is not a constellation — it’s an asterism.',
+  'Space is silent; sound needs air or another medium to travel.',
+  'A year on Mercury lasts only 88 Earth days.',
+  'Your phone camera can capture crescent moons just like yours.',
+  'Neutron stars are so dense a teaspoon would weigh billions of tons.'
+];
+const factText = document.getElementById('factText');
+const factBtn = document.getElementById('factBtn');
+if(factText && factBtn){
+  let lastFact = -1;
+  const showFact = () => {
+    let i;
+    do { i = Math.floor(Math.random() * facts.length); } while(i === lastFact);
+    lastFact = i;
+    factText.textContent = facts[i];
+  };
+  factBtn.addEventListener('click', showFact);
+  showFact();
+}
+
+/* ============ space-themed greeting by local time ============ */
+const greetEl = document.getElementById('greetTime');
+if(greetEl){
+  const h = new Date().getHours();
+  let g;
+  if(h >= 5 && h < 12)       g = 'good morning,';
+  else if(h >= 12 && h < 17) g = 'good afternoon,';
+  else if(h >= 17 && h < 22) g = 'good evening,';
+  else                       g = 'clear skies,';
+  greetEl.textContent = g;
+}
+
+/* ============ one diagonal shooting star per hero-star click ============ */
+const heroStar = document.getElementById('heroStar');
+if(heroStar){
+  heroStar.addEventListener('click', () => {
+    const s = document.createElement('span');
+    s.className = 'shooting-star';
+    s.style.left = (58 + Math.random() * 34) + 'vw';
+    s.style.top  = (4 + Math.random() * 22) + 'vh';
+    s.style.setProperty('--dx', -(150 + Math.random() * 90) + 'px');
+    s.style.setProperty('--dy', (180 + Math.random() * 90) + 'px');
+    s.style.animationDuration = (1.0 + Math.random() * 0.4) + 's';
+    document.body.appendChild(s);
+    s.addEventListener('animationend', () => s.remove());
+  });
+}
+
+/* ============ secret nebula mode: click hero star 10 times ============ */
+const rootEl = document.documentElement;
+const toast = document.getElementById('toast');
+let nebulaOn = false;
+let secretClicks = 0;
+try{ nebulaOn = localStorage.getItem('nebula') === 'on'; }catch(e){}
+function applyNebula(on){
+  rootEl.dataset.secret = on ? 'on' : '';
+  try{ localStorage.setItem('nebula', on ? 'on' : 'off'); }catch(e){}
+}
+function showToast(msg){
+  if(!toast) return;
+  toast.textContent = msg;
+  toast.classList.add('show');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => toast.classList.remove('show'), 2200);
+}
+applyNebula(nebulaOn);
+if(heroStar){
+  heroStar.addEventListener('click', () => {
+    secretClicks++;
+    if(secretClicks >= 10){
+      nebulaOn = !nebulaOn;
+      applyNebula(nebulaOn);
+      showToast(nebulaOn ? '✦ secret nebula mode unlocked!' : 'back to the starlit night');
+      secretClicks = 0;
+    }
+  });
+}
+
+</script>
+</body>
+</html>
