@@ -289,6 +289,32 @@ body{
 .linkchip .lbl{ font-family:'Fredoka',sans-serif; font-size:.76rem; color:var(--ink-soft); text-align:center; }
 .linkchip:hover .lbl{ color:var(--accent); }
 
+/* ON REPEAT mini row */
+.mp-row{
+  display:flex; align-items:center; gap:12px;
+  margin-top:6px; padding:4px 2px;
+  text-decoration:none; color:inherit;
+}
+.mp-bars{ display:flex; gap:3px; align-items:center; height:34px; }
+.mp-bars i{
+  width:4px; background:var(--accent); border-radius:2px;
+  animation:mpbeat 1s ease-in-out infinite;
+}
+.mp-bars i:nth-child(1){ height:16px; }
+.mp-bars i:nth-child(2){ height:32px; animation-delay:.2s; }
+.mp-bars i:nth-child(3){ height:22px; animation-delay:.4s; }
+@keyframes mpbeat{ 0%,100%{ transform:scaleY(.55);} 50%{ transform:scaleY(1);} }
+.mp-text{ flex:1; display:flex; flex-direction:column; gap:2px; }
+.mp-title{ font-family:Quicksand, sans-serif; font-weight:500; font-size:16px; }
+.mp-text small{ opacity:.65; font-size:13px; }
+.mp-btn{
+  width:38px; height:38px; border-radius:50%;
+  background:var(--accent-soft); color:#d98a2b;
+  display:grid; place-items:center;
+  font-size:13px; flex-shrink:0;
+}
+.mp-row:hover .mp-btn{ transform:scale(1.08); }
+
 </style>
 </head>
 <body>
@@ -397,16 +423,14 @@ body{
         <!-- ON REPEAT -->
         <div class="widget">
           <p class="tag">🎵 on repeat</p>
-          <div class="wrow">
-            <div class="eq"><span></span><span></span><span></span></div>
-            <div>
-              <p class="big">honeybee</p>
-              <p class="small">olivia rodrigo</p>
-            </div>
-            <button class="play" aria-label="play">
-              <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-            </button>
-          </div>
+          <a class="mp-row" href="https://open.spotify.com/track/407LgLkk1uM3wMO6jVRe0a" target="_blank" rel="noopener">
+            <span class="mp-bars"><i></i><i></i><i></i></span>
+            <span class="mp-text">
+              <span class="mp-title">honeybee</span>
+              <small>olivia rodrigo</small>
+            </span>
+            <span class="mp-btn">▶</span>
+          </a>
         </div>
 
                 <!-- CURRENT ACTIVITY -->
